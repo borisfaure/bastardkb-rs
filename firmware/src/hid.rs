@@ -3,7 +3,7 @@ use crate::device::is_host;
 use embassy_executor::Spawner;
 use embassy_rp::peripherals::USB;
 use embassy_rp::usb::Driver;
-use embassy_sync::{blocking_mutex::raw::ThreadModeRawMutex, channel::Channel};
+use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
 use embassy_usb::class::hid::{ReportId, RequestHandler};
 use embassy_usb::control::OutResponse;
 use utils::log::{error, info, warn};
@@ -11,9 +11,9 @@ use utils::log::{error, info, warn};
 /// Only one report is sent at a time
 const NB_REPORTS: usize = 128;
 /// Channel to send HID keyboard reports to the HID writer
-pub static HID_KB_CHANNEL: Channel<ThreadModeRawMutex, KeyboardReport, NB_REPORTS> = Channel::new();
+pub static HID_KB_CHANNEL: Channel<CriticalSectionRawMutex, KeyboardReport, NB_REPORTS> = Channel::new();
 /// Channel to send HID consumer control reports to the HID writer
-pub static HID_CONSUMER_CHANNEL: Channel<ThreadModeRawMutex, ConsumerReport, NB_REPORTS> =
+pub static HID_CONSUMER_CHANNEL: Channel<CriticalSectionRawMutex, ConsumerReport, NB_REPORTS> =
     Channel::new();
 
 /// HID writer type for keyboard (8 bytes)

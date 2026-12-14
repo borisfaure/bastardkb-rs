@@ -15,7 +15,7 @@ use embassy_rp::{
     },
     Peri,
 };
-use embassy_sync::{blocking_mutex::raw::ThreadModeRawMutex, channel::Channel};
+use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
 use embassy_time::{Duration, Ticker, Timer};
 use fixed::types::U24F8;
 use fixed_macro::fixed;
@@ -44,7 +44,7 @@ pub enum AnimCommand {
 /// Number of events in the animation channel
 pub const NB_EVENTS: usize = 64;
 /// Channel to change the animation of the RGB LEDs
-pub static ANIM_CHANNEL: Channel<ThreadModeRawMutex, AnimCommand, NB_EVENTS> = Channel::new();
+pub static ANIM_CHANNEL: Channel<CriticalSectionRawMutex, AnimCommand, NB_EVENTS> = Channel::new();
 
 /// WS2812 driver
 pub struct Ws2812<'d, P: Instance, const S: usize, const N: usize> {

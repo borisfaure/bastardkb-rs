@@ -13,7 +13,7 @@ use embassy_rp::{
     pio::{self, program::pio_asm, Direction, ShiftDirection, StateMachine},
     Peri,
 };
-use embassy_sync::{blocking_mutex::raw::ThreadModeRawMutex, channel::Channel};
+use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
 use embassy_time::{Duration, Instant, Ticker};
 use fixed::{traits::ToFixed, types::U56F8};
 use keyberon::layout::Event as KBEvent;
@@ -29,14 +29,14 @@ const SPEED: u64 = 460_800;
 /// Number of events in the channel to the other half of the keyboard
 const NB_EVENTS: usize = 16;
 /// Channel to send `utils::serde::event` events to the layout handler
-pub static SIDE_CHANNEL: Channel<ThreadModeRawMutex, Event, NB_EVENTS> = Channel::new();
+pub static SIDE_CHANNEL: Channel<CriticalSectionRawMutex, Event, NB_EVENTS> = Channel::new();
 
 /// Hardware queue size (for decoupling protocol from hardware timing)
 const HW_QUEUE_SIZE: usize = 128;
 /// Hardware TX queue: protocol layer queues messages here to be sent
-static HW_TX_QUEUE: Channel<ThreadModeRawMutex, u32, HW_QUEUE_SIZE> = Channel::new();
+static HW_TX_QUEUE: Channel<CriticalSectionRawMutex, u32, HW_QUEUE_SIZE> = Channel::new();
 /// Hardware RX queue: hardware task places received messages here
-static HW_RX_QUEUE: Channel<ThreadModeRawMutex, u32, HW_QUEUE_SIZE> = Channel::new();
+static HW_RX_QUEUE: Channel<CriticalSectionRawMutex, u32, HW_QUEUE_SIZE> = Channel::new();
 
 /// Compound state machine that handles both TX and RX
 pub type SmCompound<'a> = StateMachine<'a, PIO1, 0>;
